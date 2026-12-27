@@ -190,8 +190,7 @@
 
     input[type="text"],
     input[type="password"],
-    input[type="number"],
-    select {
+    input[type="number"] {
       width: 100%;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
@@ -202,8 +201,7 @@
       outline: none;
     }
 
-    input:focus,
-    select:focus {
+    input:focus {
       border-color: var(--accent);
     }
 
@@ -293,7 +291,7 @@
     .note {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     footer {
@@ -309,11 +307,11 @@
     <header>
       <div class="brand">
         <h1>Model Y Winter Ready Dashboard</h1>
-        <p>North York / Toronto, ON &bull; Local weather, winter range estimator &amp; Tesla Fleet API controls</p>
+        <p>North York / Toronto, ON &bull; Auto-refreshing via Cloudflare Worker</p>
       </div>
       <label class="demo-toggle">
-        <input type="checkbox" id="demoMode" checked />
-        <span>Demo / Preview Mode</span>
+        <input type="checkbox" id="demoMode" />
+        <span>Demo Mode</span>
       </label>
     </header>
 
@@ -388,27 +386,30 @@
       </section>
     </div>
 
-    <!-- Tesla Fleet API Connection & Controls -->
+    <!-- Cloudflare Worker Connection & Controls -->
     <section class="card">
       <div class="card-header">
-        <span class="card-title">Tesla Fleet API Connection</span>
-        <span class="badge" id="connBadge">Demo Mode Active</span>
+        <span class="card-title">Tesla Fleet Controls (Auto-Auth)</span>
+        <span class="badge" id="connBadge">Worker Ready</span>
       </div>
 
       <div class="grid" style="margin-bottom: 0; gap: 14px;">
         <div>
-          <label for="accessToken">Fleet API Access Token (stored locally in your browser)</label>
-          <input type="password" id="accessToken" placeholder="Paste your eyJ... access_token here" />
+          <label for="workerUrl">Cloudflare Worker URL</label>
+          <input type="text" id="workerUrl" value="https://tesla-proxy.coreybermanai.workers.dev" oninput="saveSettings()" />
         </div>
         <div>
-          <label for="vehicleId">Vehicle ID</label>
-          <div class="inline-input">
-            <div>
-              <input type="text" id="vehicleId" placeholder="Click Load My Vehicles or paste ID" />
-            </div>
-            <button style="flex: 0 0 auto;" onclick="loadVehicles()">Load My Vehicles</button>
-          </div>
+          <label for="dashboardKey">Dashboard Key (matches DASHBOARD_KEY secret)</label>
+          <input type="password" id="dashboardKey" placeholder="Enter your DASHBOARD_KEY once" oninput="saveSettings()" />
         </div>
+      </div>
+
+      <div class="inline-input" style="margin-top: 10px;">
+        <div>
+          <label for="vehicleId">Vehicle ID</label>
+          <input type="text" id="vehicleId" placeholder="Auto-filled when you click Load My Vehicles" oninput="saveSettings()" />
+        </div>
+        <button style="flex: 0 0 auto;" onclick="loadVehicles()">Load My Vehicles</button>
       </div>
 
       <div class="btn-row">
@@ -420,19 +421,18 @@
       </div>
 
       <p class="note">
-        Note: Direct browser calls to <code>fleet-api.prd.na.vn.cloud.tesla.com</code> may be blocked by CORS or require signed vehicle commands depending on your setup. Use <strong>Demo / Preview Mode</strong> to test the UI immediately, or pair with a lightweight local proxy / PowerShell script if needed.
+        Your Tesla tokens and Client Secret stay safely encrypted in Cloudflare. This page only saves your <code>DASHBOARD_KEY</code> locally in your browser.
       </p>
 
-      <div class="status-log" id="statusLog">Ready. Demo / Preview Mode is ON.</div>
+      <div class="status-log" id="statusLog">Ready. Enter your DASHBOARD_KEY and click "Load My Vehicles".</div>
     </section>
 
     <footer>
-      Saved locally in your browser (<code>localStorage</code>) &bull; No tokens leave your device except to Tesla's official Fleet API
+      Powered by Cloudflare Workers + KV &bull; Open-Meteo Weather &bull; Tesla Fleet API
     </footer>
   </div>
 
   <script>
-    const FLEET_BASE = "https://fleet-api.prd.na.vn.cloud.tesla.com";
     let currentWeatherTempC = -6;
     let demoState = {
       battery_level: 72,
@@ -447,8 +447,7 @@
     function log(msg) {
       const ts = new Date().toLocaleTimeString();
       const el = $("statusLog");
-      el.textContent = `[${ts}] ${msg}
-` + el.textContent;
+      el.textContent = `[${ts}] ${msg}\n` + el.textContent;
     }
 
     function isDemo() {
@@ -456,16 +455,19 @@
     }
 
     function saveSettings() {
-      localStorage.setItem("my_tesla_token", $("accessToken").value.trim());
+      localStorage.setItem("my_worker_url", $("workerUrl").value.trim().replace(/\/+$/, ""));
+      localStorage.setItem("my_dashboard_key", $("dashboardKey").value.trim());
       localStorage.setItem("my_tesla_vehicle_id", $("vehicleId").value.trim());
       localStorage.setItem("my_tesla_rated_range", $("ratedRange").value.trim());
     }
 
     function loadSettings() {
-      const tok = localStorage.getItem("my_tesla_token");
+      const url = localStorage.getItem("my_worker_url");
+      const key = localStorage.getItem("my_dashboard_key");
       const vid = localStorage.getItem("my_tesla_vehicle_id");
       const rr = localStorage.getItem("my_tesla_rated_range");
-      if (tok) $("accessToken").value = tok;
+      if (url) $("workerUrl").value = url;
+      if (key) $("dashboardKey").value = key;
       if (vid) $("vehicleId").value = vid;
       if (rr) $("ratedRange").value = rr;
     }
@@ -476,7 +478,7 @@
         badge.textContent = "Demo Mode Active";
         badge.style.color = "#38bdf8";
       } else {
-        badge.textContent = "Live Fleet API Mode";
+        badge.textContent = "Cloudflare Worker Live";
         badge.style.color = "#4ade80";
       }
     }
@@ -559,21 +561,23 @@
       }
     }
 
-    async function teslaFetch(path, method = "GET", body = null) {
+    async function workerFetch(path, method = "GET", body = null) {
       saveSettings();
-      const token = $("accessToken").value.trim();
-      if (!token) throw new Error("Please paste your Fleet API Access Token first.");
+      const base = $("workerUrl").value.trim().replace(/\/+$/, "");
+      const key = $("dashboardKey").value.trim();
+      if (!base) throw new Error("Missing Cloudflare Worker URL.");
+      if (!key) throw new Error("Please enter your DASHBOARD_KEY first.");
 
       const opts = {
         method,
         headers: {
-          Authorization: `Bearer ${token}`,
+          "X-Dashboard-Key": key,
           "Content-Type": "application/json"
         }
       };
       if (body) opts.body = JSON.stringify(body);
 
-      const res = await fetch(`${FLEET_BASE}${path}`, opts);
+      const res = await fetch(`${base}${path}`, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || `HTTP ${res.status}`);
@@ -588,8 +592,8 @@
         return;
       }
       try {
-        log("Loading vehicles from Tesla Fleet API...");
-        const data = await teslaFetch("/api/1/vehicles");
+        log("Loading vehicles via Cloudflare Worker...");
+        const data = await workerFetch("/api/1/vehicles");
         const list = data.response || [];
         if (!list.length) {
           log("No vehicles found on this account.");
@@ -609,10 +613,10 @@
         return;
       }
       const vid = $("vehicleId").value.trim();
-      if (!vid) return log("Enter or load a Vehicle ID first.");
+      if (!vid) return log("Click Load My Vehicles first.");
       try {
         log("Sending wake_up command...");
-        const data = await teslaFetch(`/api/1/vehicles/${vid}/wake_up`, "POST");
+        const data = await workerFetch(`/api/1/vehicles/${vid}/wake_up`, "POST");
         log(`Wake status: ${data.response?.state || "sent"}`);
       } catch (err) {
         log(`Wake Car failed: ${err.message}`);
@@ -627,10 +631,10 @@
         return;
       }
       const vid = $("vehicleId").value.trim();
-      if (!vid) return log("Enter or load a Vehicle ID first.");
+      if (!vid) return log("Click Load My Vehicles first.");
       try {
         log("Fetching live vehicle_data...");
-        const data = await teslaFetch(`/api/1/vehicles/${vid}/vehicle_data`);
+        const data = await workerFetch(`/api/1/vehicles/${vid}/vehicle_data`);
         const charge = data.response?.charge_state || {};
         const climate = data.response?.climate_state || {};
         renderVehicleTelemetry({
@@ -656,10 +660,10 @@
         return;
       }
       const vid = $("vehicleId").value.trim();
-      if (!vid) return log("Enter or load a Vehicle ID first.");
+      if (!vid) return log("Click Load My Vehicles first.");
       try {
         log("Sending auto_conditioning_start...");
-        await teslaFetch(`/api/1/vehicles/${vid}/command/auto_conditioning_start`, "POST");
+        await workerFetch(`/api/1/vehicles/${vid}/command/auto_conditioning_start`, "POST");
         log("Climate started successfully.");
       } catch (err) {
         log(`Start Climate failed: ${err.message}`);
@@ -676,10 +680,10 @@
         return;
       }
       const vid = $("vehicleId").value.trim();
-      if (!vid) return log("Enter or load a Vehicle ID first.");
+      if (!vid) return log("Click Load My Vehicles first.");
       try {
         log("Sending set_preconditioning_max (defrost)...");
-        await teslaFetch(`/api/1/vehicles/${vid}/command/set_preconditioning_max`, "POST", { on });
+        await workerFetch(`/api/1/vehicles/${vid}/command/set_preconditioning_max`, "POST", { on });
         log(`Max Defrost turned ${on ? "ON" : "OFF"}.`);
       } catch (err) {
         log(`Defrost command failed: ${err.message}`);
@@ -695,10 +699,10 @@
         return;
       }
       const vid = $("vehicleId").value.trim();
-      if (!vid) return log("Enter or load a Vehicle ID first.");
+      if (!vid) return log("Click Load My Vehicles first.");
       try {
         log("Sending auto_conditioning_stop...");
-        await teslaFetch(`/api/1/vehicles/${vid}/command/auto_conditioning_stop`, "POST");
+        await workerFetch(`/api/1/vehicles/${vid}/command/auto_conditioning_stop`, "POST");
         log("Climate stopped.");
       } catch (err) {
         log(`Stop Climate failed: ${err.message}`);
@@ -707,13 +711,25 @@
 
     $("demoMode").addEventListener("change", () => {
       updateBadge();
-      log(`Switched to ${isDemo() ? "Demo / Preview Mode" : "Live Fleet API Mode"}.`);
+      log(`Switched to ${isDemo() ? "Demo Mode" : "Cloudflare Worker Live Mode"}.`);
     });
 
     loadSettings();
     updateBadge();
     renderVehicleTelemetry(demoState);
     fetchWeather();
+
+    // Auto-load vehicles & data if DASHBOARD_KEY is already saved
+    if (!isDemo() && $("dashboardKey").value.trim()) {
+      (async () => {
+        if (!$("vehicleId").value.trim()) {
+          await loadVehicles();
+        }
+        if ($("vehicleId").value.trim()) {
+          await refreshVehicleData();
+        }
+      })();
+    }
   </script>
 </body>
 </html>
