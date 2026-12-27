@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Y Winter Ready Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-elevated: #1c222f;
+      --border: #2a3242;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #3e6ae1;
+      --accent-hover: #537cf0;
+      --danger: #e34f4f;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --ice: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162033 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .demo-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .demo-toggle input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      color: var(--ice);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .big-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-elevated);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .battery-bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+
+    .battery-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success), #4ade80);
+      transition: width 0.4s ease;
+    }
+
+    .tip-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 0.85rem;
+      color: #d8f2ff;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      flex: 1 1 140px;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover {
+      background: #252d3d;
+      border-color: #3f4b63;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      background: rgba(227, 79, 79, 0.15);
+      border-color: rgba(227, 79, 79, 0.4);
+      color: #ffb4b4;
+    }
+
+    button.danger:hover {
+      background: rgba(227, 79, 79, 0.25);
+    }
+
+    button.ice {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #b8eaff;
+    }
+
+    button.ice:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .status-log {
+      margin-top: 16px;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .inline-input {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .inline-input > div {
+      flex: 1;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Model Y Winter Ready Dashboard</h1>
+        <p>North York / Toronto, ON &bull; Local weather, winter range estimator &amp; Tesla Fleet API controls</p>
+      </div>
+      <label class="demo-toggle">
+        <input type="checkbox" id="demoMode" checked />
+        <span>Demo / Preview Mode</span>
+      </label>
+    </header>
+
+    <div class="grid">
+      <!-- Local Winter Weather Card -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Local Winter Weather</span>
+          <span class="badge" id="weatherBadge">North York, ON</span>
+        </div>
+        <div class="big-value" id="weatherTemp">--&deg;C</div>
+        <div style="color: var(--muted); font-size: 0.9rem;" id="weatherSummary">Fetching Open-Meteo data...</div>
+        <div class="sub-grid">
+          <div class="stat-box">
+            <div class="stat-label">Feels Like</div>
+            <div class="stat-val" id="weatherFeels">--&deg;C</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Wind</div>
+            <div class="stat-val" id="weatherWind">-- km/h</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Precip</div>
+            <div class="stat-val" id="weatherPrecip">-- mm</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top: 12px;">
+          <button onclick="fetchWeather()">Refresh Weather</button>
+        </div>
+      </section>
+
+      <!-- Winter Readiness & Range Calculator -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Winter Readiness &amp; Range</span>
+          <span class="badge" id="lossBadge">Cold Loss: --%</span>
+        </div>
+        <div class="big-value" id="estRange">-- km</div>
+        <div style="color: var(--muted); font-size: 0.88rem;">
+          Estimated real-world winter range (rated base: <span id="ratedRangeLabel">531</span> km)
+        </div>
+        <div class="battery-bar-wrap">
+          <div class="battery-bar" id="batteryBar"></div>
+        </div>
+        <div class="inline-input">
+          <div>
+            <label for="batteryPct">Battery %</label>
+            <input type="number" id="batteryPct" min="0" max="100" value="72" oninput="updateRangeCalc()" />
+          </div>
+          <div>
+            <label for="ratedRange">Rated Range (km)</label>
+            <input type="number" id="ratedRange" min="200" max="700" value="531" oninput="updateRangeCalc()" />
+          </div>
+        </div>
+        <div class="sub-grid">
+          <div class="stat-box">
+            <div class="stat-label">Cabin Temp</div>
+            <div class="stat-val" id="insideTemp">--&deg;C</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Outside (Car)</div>
+            <div class="stat-val" id="outsideTemp">--&deg;C</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Climate</div>
+            <div class="stat-val" id="climateState">Off</div>
+          </div>
+        </div>
+        <div class="tip-box" id="winterTip">
+          Checking temperature to generate your winter driving tip...
+        </div>
+      </section>
+    </div>
+
+    <!-- Tesla Fleet API Connection & Controls -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Tesla Fleet API Connection</span>
+        <span class="badge" id="connBadge">Demo Mode Active</span>
+      </div>
+
+      <div class="grid" style="margin-bottom: 0; gap: 14px;">
+        <div>
+          <label for="accessToken">Fleet API Access Token (stored locally in your browser)</label>
+          <input type="password" id="accessToken" placeholder="Paste your eyJ... access_token here" />
+        </div>
+        <div>
+          <label for="vehicleId">Vehicle ID</label>
+          <div class="inline-input">
+            <div>
+              <input type="text" id="vehicleId" placeholder="Click Load My Vehicles or paste ID" />
+            </div>
+            <button style="flex: 0 0 auto;" onclick="loadVehicles()">Load My Vehicles</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button onclick="wakeCar()">Wake Car</button>
+        <button onclick="refreshVehicleData()">Refresh Battery &amp; Temps</button>
+        <button class="primary" onclick="startClimate()">Start Climate / Precondition</button>
+        <button class="ice" onclick="toggleDefrost(true)">Turn On Defrost (Max)</button>
+        <button class="danger" onclick="stopClimate()">Stop Climate</button>
+      </div>
+
+      <p class="note">
+        Note: Direct browser calls to <code>fleet-api.prd.na.vn.cloud.tesla.com</code> may be blocked by CORS or require signed vehicle commands depending on your setup. Use <strong>Demo / Preview Mode</strong> to test the UI immediately, or pair with a lightweight local proxy / PowerShell script if needed.
+      </p>
+
+      <div class="status-log" id="statusLog">Ready. Demo / Preview Mode is ON.</div>
+    </section>
+
+    <footer>
+      Saved locally in your browser (<code>localStorage</code>) &bull; No tokens leave your device except to Tesla's official Fleet API
+    </footer>
+  </div>
+
+  <script>
+    const FLEET_BASE = "https://fleet-api.prd.na.vn.cloud.tesla.com";
+    let currentWeatherTempC = -6;
+    let demoState = {
+      battery_level: 72,
+      inside_temp: 1.5,
+      outside_temp: -6.0,
+      is_climate_on: false,
+      defrost_on: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg) {
+      const ts = new Date().toLocaleTimeString();
+      const el = $("statusLog");
+      el.textContent = `[${ts}] ${msg}
+` + el.textContent;
+    }
+
+    function isDemo() {
+      return $("demoMode").checked;
+    }
+
+    function saveSettings() {
+      localStorage.setItem("my_tesla_token", $("accessToken").value.trim());
+      localStorage.setItem("my_tesla_vehicle_id", $("vehicleId").value.trim());
+      localStorage.setItem("my_tesla_rated_range", $("ratedRange").value.trim());
+    }
+
+    function loadSettings() {
+      const tok = localStorage.getItem("my_tesla_token");
+      const vid = localStorage.getItem("my_tesla_vehicle_id");
+      const rr = localStorage.getItem("my_tesla_rated_range");
+      if (tok) $("accessToken").value = tok;
+      if (vid) $("vehicleId").value = vid;
+      if (rr) $("ratedRange").value = rr;
+    }
+
+    function updateBadge() {
+      const badge = $("connBadge");
+      if (isDemo()) {
+        badge.textContent = "Demo Mode Active";
+        badge.style.color = "#38bdf8";
+      } else {
+        badge.textContent = "Live Fleet API Mode";
+        badge.style.color = "#4ade80";
+      }
+    }
+
+    function calculateColdLoss(tempC) {
+      if (tempC >= 10) return 0.05;
+      if (tempC >= 0) return 0.15;
+      if (tempC >= -5) return 0.22;
+      if (tempC >= -10) return 0.28;
+      return 0.35;
+    }
+
+    function updateRangeCalc() {
+      const pct = Math.max(0, Math.min(100, Number($("batteryPct").value) || 0));
+      const rated = Math.max(100, Number($("ratedRange").value) || 531);
+      $("ratedRangeLabel").textContent = rated;
+      saveSettings();
+
+      const loss = calculateColdLoss(currentWeatherTempC);
+      const lossPct = Math.round(loss * 100);
+      const est = Math.round(rated * (pct / 100) * (1 - loss));
+
+      $("lossBadge").textContent = `Cold Loss: ~${lossPct}%`;
+      $("estRange").textContent = `${est} km`;
+      $("batteryBar").style.width = `${pct}%`;
+
+      if (pct < 25) {
+        $("batteryBar").style.background = "linear-gradient(90deg, #e34f4f, #f87171)";
+      } else if (pct < 50) {
+        $("batteryBar").style.background = "linear-gradient(90deg, #f59e0b, #fbbf24)";
+      } else {
+        $("batteryBar").style.background = "linear-gradient(90deg, #22c55e, #4ade80)";
+      }
+
+      let tip = "Mild weather — normal driving efficiency expected.";
+      if (currentWeatherTempC <= -10) {
+        tip = "Deep freeze alert: Plug in if possible and preheat cabin + battery 20 min before departure.";
+      } else if (currentWeatherTempC <= 0) {
+        tip = "Below freezing: Preheat cabin 10–15 min before leaving and use seat heaters to save range.";
+      } else if (currentWeatherTempC < 10) {
+        tip = "Cool conditions: Expect slight regen braking limits until the battery warms up.";
+      }
+      $("winterTip").textContent = tip;
+    }
+
+    function renderVehicleTelemetry(data) {
+      $("batteryPct").value = data.battery_level;
+      $("insideTemp").textContent = `${Number(data.inside_temp).toFixed(1)}°C`;
+      $("outsideTemp").textContent = `${Number(data.outside_temp).toFixed(1)}°C`;
+      $("climateState").textContent = data.defrost_on
+        ? "Max Defrost"
+        : data.is_climate_on
+        ? "On"
+        : "Off";
+      updateRangeCalc();
+    }
+
+    async function fetchWeather() {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=43.80&longitude=-79.35&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const cur = data.current;
+        currentWeatherTempC = cur.temperature_2m;
+
+        $("weatherTemp").textContent = `${cur.temperature_2m.toFixed(1)}°C`;
+        $("weatherFeels").textContent = `${cur.apparent_temperature.toFixed(1)}°C`;
+        $("weatherWind").textContent = `${cur.wind_speed_10m.toFixed(1)} km/h`;
+        $("weatherPrecip").textContent = `${cur.precipitation.toFixed(1)} mm`;
+        $("weatherSummary").textContent = cur.temperature_2m <= 0
+          ? "Winter conditions active in North York"
+          : "Above freezing in North York";
+
+        updateRangeCalc();
+        log(`Weather updated: ${cur.temperature_2m}°C (feels like ${cur.apparent_temperature}°C)`);
+      } catch (err) {
+        $("weatherSummary").textContent = "Could not load live weather.";
+        log(`Weather fetch error: ${err.message}`);
+      }
+    }
+
+    async function teslaFetch(path, method = "GET", body = null) {
+      saveSettings();
+      const token = $("accessToken").value.trim();
+      if (!token) throw new Error("Please paste your Fleet API Access Token first.");
+
+      const opts = {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      };
+      if (body) opts.body = JSON.stringify(body);
+
+      const res = await fetch(`${FLEET_BASE}${path}`, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadVehicles() {
+      if (isDemo()) {
+        $("vehicleId").value = "DEMO-MODEL-Y-12345";
+        log("Demo Mode: Loaded Model Y (DEMO-MODEL-Y-12345).");
+        return;
+      }
+      try {
+        log("Loading vehicles from Tesla Fleet API...");
+        const data = await teslaFetch("/api/1/vehicles");
+        const list = data.response || [];
+        if (!list.length) {
+          log("No vehicles found on this account.");
+          return;
+        }
+        $("vehicleId").value = list[0].id;
+        saveSettings();
+        log(`Loaded ${list.length} vehicle(s). Selected: ${list[0].display_name} (${list[0].id}) [${list[0].state}]`);
+      } catch (err) {
+        log(`Load Vehicles failed: ${err.message}`);
+      }
+    }
+
+    async function wakeCar() {
+      if (isDemo()) {
+        log("Demo Mode: Model Y is now awake and online.");
+        return;
+      }
+      const vid = $("vehicleId").value.trim();
+      if (!vid) return log("Enter or load a Vehicle ID first.");
+      try {
+        log("Sending wake_up command...");
+        const data = await teslaFetch(`/api/1/vehicles/${vid}/wake_up`, "POST");
+        log(`Wake status: ${data.response?.state || "sent"}`);
+      } catch (err) {
+        log(`Wake Car failed: ${err.message}`);
+      }
+    }
+
+    async function refreshVehicleData() {
+      if (isDemo()) {
+        demoState.outside_temp = currentWeatherTempC;
+        renderVehicleTelemetry(demoState);
+        log("Demo Mode: Refreshed battery % and cabin/outside temperatures.");
+        return;
+      }
+      const vid = $("vehicleId").value.trim();
+      if (!vid) return log("Enter or load a Vehicle ID first.");
+      try {
+        log("Fetching live vehicle_data...");
+        const data = await teslaFetch(`/api/1/vehicles/${vid}/vehicle_data`);
+        const charge = data.response?.charge_state || {};
+        const climate = data.response?.climate_state || {};
+        renderVehicleTelemetry({
+          battery_level: charge.battery_level ?? 0,
+          inside_temp: climate.inside_temp ?? 0,
+          outside_temp: climate.outside_temp ?? currentWeatherTempC,
+          is_climate_on: Boolean(climate.is_climate_on),
+          defrost_on: Boolean(climate.defrost_mode)
+        });
+        log(`Vehicle updated: ${charge.battery_level}% battery, ${climate.inside_temp}°C cabin.`);
+      } catch (err) {
+        log(`Refresh failed: ${err.message}`);
+      }
+    }
+
+    async function startClimate() {
+      if (isDemo()) {
+        demoState.is_climate_on = true;
+        demoState.defrost_on = false;
+        demoState.inside_temp = 20.5;
+        renderVehicleTelemetry(demoState);
+        log("Demo Mode: Cabin preconditioning started (target 20.5°C).");
+        return;
+      }
+      const vid = $("vehicleId").value.trim();
+      if (!vid) return log("Enter or load a Vehicle ID first.");
+      try {
+        log("Sending auto_conditioning_start...");
+        await teslaFetch(`/api/1/vehicles/${vid}/command/auto_conditioning_start`, "POST");
+        log("Climate started successfully.");
+      } catch (err) {
+        log(`Start Climate failed: ${err.message}`);
+      }
+    }
+
+    async function toggleDefrost(on) {
+      if (isDemo()) {
+        demoState.is_climate_on = on;
+        demoState.defrost_on = on;
+        demoState.inside_temp = on ? 22.0 : 18.0;
+        renderVehicleTelemetry(demoState);
+        log(`Demo Mode: Max Defrost turned ${on ? "ON" : "OFF"}.`);
+        return;
+      }
+      const vid = $("vehicleId").value.trim();
+      if (!vid) return log("Enter or load a Vehicle ID first.");
+      try {
+        log("Sending set_preconditioning_max (defrost)...");
+        await teslaFetch(`/api/1/vehicles/${vid}/command/set_preconditioning_max`, "POST", { on });
+        log(`Max Defrost turned ${on ? "ON" : "OFF"}.`);
+      } catch (err) {
+        log(`Defrost command failed: ${err.message}`);
+      }
+    }
+
+    async function stopClimate() {
+      if (isDemo()) {
+        demoState.is_climate_on = false;
+        demoState.defrost_on = false;
+        renderVehicleTelemetry(demoState);
+        log("Demo Mode: Climate turned OFF.");
+        return;
+      }
+      const vid = $("vehicleId").value.trim();
+      if (!vid) return log("Enter or load a Vehicle ID first.");
+      try {
+        log("Sending auto_conditioning_stop...");
+        await teslaFetch(`/api/1/vehicles/${vid}/command/auto_conditioning_stop`, "POST");
+        log("Climate stopped.");
+      } catch (err) {
+        log(`Stop Climate failed: ${err.message}`);
+      }
+    }
+
+    $("demoMode").addEventListener("change", () => {
+      updateBadge();
+      log(`Switched to ${isDemo() ? "Demo / Preview Mode" : "Live Fleet API Mode"}.`);
+    });
+
+    loadSettings();
+    updateBadge();
+    renderVehicleTelemetry(demoState);
+    fetchWeather();
+  </script>
+</body>
+</html>
